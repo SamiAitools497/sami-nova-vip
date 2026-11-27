@@ -1,0 +1,4 @@
+const CACHE='nova-v6-shell-2';const SHELL=['./index.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nova-v6-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;if(e.request.mode==='navigate'&&[new URL('./',self.location).pathname,new URL('./index.html',self.location).pathname].includes(u.pathname)){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return}if(SHELL.some(s=>new URL(s,self.location).href===u.href))e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
