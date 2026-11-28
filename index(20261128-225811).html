@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b16">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; object-src blob:; frame-src blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SAMI NOVA VIP V6</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#080b16;--card:#11182b;--line:#252e49;--txt:#edf0ff;--mut:#a6afcb;--pri:#7450ee;--ok:#4de0bd;--warn:#f8bf65;--bad:#ff6b81}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:860px;margin:auto;padding:14px 14px 110px}
+header{max-width:860px;margin:auto;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1,h2,h3{margin:0 0 8px}h1{font-size:20px;letter-spacing:2px}h2{font-size:22px}h3{font-size:17px}
+small,p,.mut{color:var(--mut)}p{margin:6px 0}
+button,input,select,textarea{font:inherit;color:inherit;background:#1b2340;border:1px solid #343c60;border-radius:12px;padding:11px;max-width:100%;min-width:0}
+button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ok);outline-offset:1px}
+.btn.pri,button.pri{background:var(--pri);border:0}.btn.bad{background:#4a1f2b;border-color:#7a2d40}
+textarea{width:100%}input[type=checkbox]{width:20px;height:20px;padding:0;accent-color:var(--pri)}
+.hero{background:linear-gradient(120deg,#29205b,#132a49);border:1px solid #51438b;padding:20px;border-radius:22px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.tile,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}.grid .tile{margin:0}
+.tile b{display:block;font-size:26px;color:#b5a2ff}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .grow{flex:1;overflow-wrap:anywhere;min-width:0}
+.form{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.form>*{flex:1 1 140px}.form .full{flex-basis:100%}
+.bar{height:8px;background:#303955;border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8055ff,#4de0bd)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101629f5;border-top:1px solid #303955;display:flex;justify-content:center;gap:4px;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{font-size:12px;padding:9px 12px;white-space:nowrap;border:0;background:none}nav button.on{background:var(--pri)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#242c4a;color:var(--mut);margin-left:4px;white-space:nowrap}
+.p3{border-left:4px solid var(--bad);padding-left:8px}.p2{border-left:4px solid var(--warn);padding-left:8px}.p1{border-left:4px solid var(--ok);padding-left:8px}
+.auth{max-width:380px;margin:12vh auto;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}.logo{font-size:28px;letter-spacing:3px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal i{display:block}
+.day{padding:8px 2px;border-radius:10px;font-size:14px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center}.day small{font-size:10px}
+.day.full{background:#17493f}.day.part{background:#4a3b17}.day.none{background:#4a1f2b}.day.sel{outline:2px solid var(--pri)}.day.tod{border-color:var(--ok)}
+.wk{text-align:center;font-size:11px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:700px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.sheet img,.sheet video,.sheet embed{max-width:100%;max-height:60vh;border-radius:12px}.sheet embed{width:100%;height:60vh}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#242c4a;padding:10px 16px;border-radius:20px;z-index:50;max-width:90%}
+.banner{position:fixed;top:12px;left:12px;right:12px;max-width:500px;margin:auto;background:#3b2a86;border:1px solid #7450ee;border-radius:16px;padding:14px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips label{display:flex;align-items:center;gap:4px;background:#1b2340;padding:6px 10px;border-radius:20px;font-size:13px}
+code{background:#1b2340;padding:2px 6px;border-radius:6px;word-break:break-all}
+@media(max-width:420px){nav button{padding:10px 7px;font-size:11px}header{flex-wrap:wrap}.row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<script>
+'use strict';
+/* ===== helpers ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const uid=()=>crypto.randomUUID();
+const safeId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
+const now=()=>Date.now();
+const fmt=n=>currency()+' '+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const PIN_RE=/^.{12,128}$/;
+const currency=()=>me?.currency||'PKR';
+const COLL=['tasks','money','diary','notes','alarms'];
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=()=>b64(crypto.getRandomValues(new Uint8Array(16)));
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+
+async function timedFetch(url,opts={}){return fetch(url,{...opts,signal:opts.signal||AbortSignal.timeout(15000)})}
+/* ===== state ===== */
+const SK='nova-vip-v2';
+let S,me=null,KEY=null,page='home',lastAct=now(),authMode='login';
+function load(){try{S=JSON.parse(localStorage.getItem(SK))}catch{S=null}
+  S=Object.assign({users:[],tasks:[],money:[],diary:[],notes:[],alarms:[],cfg:{server:'',tok:{},adm:'',lock:30},last:{},fail:{}},S||{});
+  S.cfg=Object.assign({server:'',tok:{},adm:'',lock:30},S.cfg);if(!S.cfg.lock30Migrated){S.cfg.lock=30;S.cfg.lock30Migrated=true;save()}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));return true}catch{toast('Storage full. Export a backup and free space.');return false}}
+function stamp(){S.clock=Math.max(now(),(S.clock||0)+1);return S.clock}
+function put(c,rec){rec.ts=stamp();const i=S[c].findIndex(r=>r.id===rec.id);i<0?S[c].push(rec):S[c][i]=rec;if(save())schedSync()}
+function rm(c,id){const r=S[c].find(r=>r.id===id&&r.u===me.id);if(r){r.del=1;r.ts=stamp();save();schedSync()}}
+const mine=c=>S[c].filter(r=>r.u===me.id&&!r.del);
+let moneyCache=new Map();
+async function sealMoney(r,k=KEY){const {id,u,ts,del,...payload}=r;return {id,u,ts,del,sealed:await encT(JSON.stringify(payload),k)}}
+async function prepareMoney(){const session=me,k=KEY;const cache=new Map();const changes=[];for(const r of S.money.filter(x=>x.u===session.id)){if(r.sealed){if(!r.del)cache.set(r.id,{...r,...JSON.parse(dec.decode(await decBuf(unb64(r.sealed),k)))});}else{const sealed=await sealMoney(r,k);sealed.ts=Math.max(now(),(r.ts||0)+1);changes.push([r,sealed]);if(!r.del)cache.set(r.id,r)}}if(me!==session||KEY!==k)return;for(const [r,sealed] of changes){const i=S.money.indexOf(r);if(i>=0)S.money[i]=sealed}moneyCache=cache;if(changes.length){save();schedSync()}}
+
+/* ===== crypto ===== */
+async function baseKey(pin){return crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits','deriveKey'])}
+async function hashPin(pin,salt,rounds=600000){const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:rounds,hash:'SHA-256'},await baseKey(pin),256);return b64(b)}
+async function encKey(pin,salt,rounds=600000){return crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(salt),iterations:rounds,hash:'SHA-256'},await baseKey(pin),{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function encBuf(buf,k=KEY){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,buf);const o=new Uint8Array(12+ct.byteLength);o.set(iv);o.set(new Uint8Array(ct),12);return o.buffer}
+async function decBuf(buf,k=KEY){const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))}
+const encT=async(t,k=KEY)=>b64(await encBuf(enc.encode(t),k));
+const decT=async(s,k=KEY)=>{try{return dec.decode(await decBuf(unb64(s),k))}catch{return '[cannot decrypt]'}};
+async function secret(v){return v?(await decT(v)):''}
+
+/* ===== IndexedDB (private files) ===== */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('nova-vip',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idbDo(mode,fn){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('files',mode);const req=fn(tx.objectStore('files'));tx.oncomplete=()=>{db.close();res(req&&req.result)};tx.onabort=()=>{db.close();rej(tx.error||Error('Storage transaction aborted'))}})}
+
+/* ===== auth ===== */
+async function setupOwner(){const n=$('an').value.trim(),p=$('ap').value,p2=$('ap2').value;
+  if(!n)return toast('Enter your name');if(!PIN_RE.test(p))return toast('Password must be at least 12 characters');if(p!==p2)return toast('PINs do not match');
+  const salt=rnd(),salt2=rnd();S.users.push({id:uid(),name:n,role:'owner',status:'approved',salt,salt2,rounds:600000,hash:await hashPin(p,salt)});save();authMode='login';render()}
+async function login(){const id=$('au').value,pin=$('apin').value;const u=S.users.find(x=>x.id===id);if(!u)return;
+  const f=(S.fail[id]??={n:0,until:0});if(now()<f.until)return toast(`Locked. Try again in ${Math.ceil((f.until-now())/1000)}s`);
+  if(await hashPin(pin,u.salt,u.rounds||150000)!==u.hash){f.n++;if(f.n>=5)f.until=now()+30000*2**Math.min(f.n-5,6);save();return toast('Wrong PIN')}
+  f.n=0;f.until=0;KEY=await unlockKey(pin,u);if(u.role==='member'){try{if(!navigator.onLine)throw Error('Internet required to verify owner approval');if(!S.cfg.tok[u.id])throw Error('No member access token');const r=await timedFetch(serverURL(S.cfg.server)+'/account',{signal:AbortSignal.timeout(5000),headers:{Authorization:'Bearer '+await secret(S.cfg.tok[u.id])}});if(!r.ok)throw Error('Access denied or approval unavailable');const account=await r.json();u.status=account.status;save();if(u.status!=='approved')throw Error('Owner approval required: '+u.status)}catch(e){KEY=null;return toast(e.message)}}if(u.status!=='approved'){KEY=null;return toast('Account '+u.status)}me=u;page='home';lastAct=now();await migrateAudio();save();render();if(!u.rounds)toast('Upgrade your old PIN in Settings');doSync()}
+function serverURL(v){const u=new URL(v);if(u.protocol!=='https:' && !(u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))throw Error('HTTPS server required');return u.href.replace(/\/+$/,'')}
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const NOVA_SERVER='https://nova-api.samiaitools.com';
+let signupDraft=null,signupBusy=false;
+function signupNavigate(mode){if(signupBusy)return;signupDraft=null;authMode=mode;render()}
+function signupControls(disabled){document.querySelectorAll('.auth input,.auth button,.auth select').forEach(x=>x.disabled=disabled)}
+async function signupNext(){if(signupBusy||me)return;const nm=$('jn').value.trim(),em=$('je').value.trim().toLowerCase(),p=$('jp').value,p2=$('jp2').value;
+ if(nm.length<2||nm.length>30)return toast('Enter your name (2-30 characters)');
+ if(!EMAIL_RE.test(em)||em.length>100)return toast('Enter a valid email address');
+ if(!PIN_RE.test(p)||p!==p2)return toast('Passwords must match (12+ characters)');
+ if(S.users.some(u=>u.hash&&u.email===em))return toast('Account already on this device. Sign in instead.');
+ signupBusy=true;signupControls(true);
+ try{const salt=rnd(),salt2=rnd();const k=await encKey(p,salt2),hash=await hashPin(p,salt);signupDraft={nm,em,salt,salt2,k,hash};authMode='invite';render()}
+ catch(e){toast(e.message||'Unable to prepare account')}finally{signupBusy=false;signupControls(false)}}
+async function join(){if(signupBusy||me||!signupDraft)return;const code=$('jc').value.trim();if(!code||code.length>128)return toast('Enter a valid invitation code');
+ const d=signupDraft;signupBusy=true;signupControls(true);
+ try{const srv=NOVA_SERVER;
+ if(S.users.some(u=>u.hash&&u.email===d.em))throw Error('Account already on this device. Sign in instead.');
+ const r=await timedFetch(srv+'/request-access',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),body:JSON.stringify({invitation:code,name:d.nm,email:d.em})});
+ if(r.status===409)throw Error('This email already requested access');
+ if(r.status===429)throw Error('Too many requests. Try later');
+ if(r.status===403)throw Error('Invalid or expired invitation');
+ if(!r.ok)throw Error('Server could not accept the request (HTTP '+r.status+')');
+ const j=await r.json();if(!safeId(j.uid)||typeof j.token!=='string'||!j.token)throw Error('Bad server response');
+ if(S.users.some(u=>u.id===j.uid&&u.hash))throw Error('Account already on this device');
+ const token=await encT(j.token,d.k);
+ S.users=S.users.filter(u=>u.id!==j.uid);S.users.push({id:j.uid,name:j.name||d.nm,email:d.em,role:'member',status:'pending',salt:d.salt,salt2:d.salt2,rounds:600000,hash:d.hash});
+ S.cfg.server=srv;S.cfg.tok[j.uid]=token;signupDraft=null;authMode='waiting';const persisted=save();render();if(!persisted)toast('Account created, but storage failed. Do not close this app; free space and retry saving.');else toast('Request sent. Owner approval required.')}
+ catch(e){toast(e.name==='TimeoutError'?'Server not reachable':e.message)}finally{signupBusy=false;signupControls(false)}}
+function signupFinish(){if(!save())return;signupNavigate('login')}
+function lock(){document.querySelectorAll(".banner").forEach(x=>x.remove());moneyCache.clear();for(const k of Object.keys(dc))delete dc[k];edit={};closeModal();me=null;KEY=null;authMode='login';render()}
+function authView(){
+  if(authMode==='join')return `<div class="auth"><div class="logo">Sign Up</div><small>Step 1 of 2 · Account details</small><p>Create your personal login. An invitation and owner approval are required before you can access the family dashboard.</p><input id="jn" placeholder="Your name" maxlength="30" autocomplete="name"><input id="je" type="email" placeholder="Gmail / email" maxlength="100" autocomplete="email" autocapitalize="none"><input id="jp" type="password" maxlength="128" autocomplete="new-password" placeholder="Choose password (12+ characters)"><input id="jp2" type="password" maxlength="128" autocomplete="new-password" placeholder="Repeat password"><button class="pri" onclick="signupNext()">Next — Invitation code</button><button onclick="signupNavigate('login')">Back to Sign In</button></div>`;
+  if(authMode==='invite'&&signupDraft)return `<div class="auth"><div class="logo">Join family</div><small>Step 2 of 2 · Private invitation</small><p>Account details ready for ${esc(signupDraft.nm)}. Enter the code from your family owner to submit your registration.</p><input id="jc" placeholder="Invite code" maxlength="128" autocapitalize="none" spellcheck="false" autocomplete="off"><button id="jbtn" class="pri" onclick="join()">Request access</button><button onclick="signupNavigate('join')">Back — Edit account details</button><button onclick="signupNavigate('login')">Cancel</button></div>`;
+  if(authMode==='waiting')return `<div class="auth"><div class="logo">Request sent</div><p>Waiting for owner approval. Ask your family owner to approve your account, then sign in with the password you chose.</p><button class="pri" onclick="signupFinish()">Continue to Sign In</button></div>`;
+  if(!S.users.some(u=>u.hash)&&authMode==='owner')return `<div class="auth"><div class="logo">✦ SAMI NOVA</div><p>Set up the original owner on this device. This does not grant server owner access.</p><input id="an" placeholder="Owner name" maxlength="30"><input id="ap" type="password" maxlength="128" placeholder="Password (12+ characters)"><input id="ap2" type="password" maxlength="128" placeholder="Repeat password"><button class="pri" onclick="setupOwner()">Create Owner</button><button onclick="signupNavigate('login')">Back</button><p>Remember this password. Private notes cannot be recovered without it.</p></div>`;
+  const us=S.users.filter(u=>u.hash&&['approved','pending','disabled'].includes(u.status));
+  if(!us.length)return `<div class="auth"><div class="logo">✦ SAMI NOVA</div><small>Personal &amp; Family Manager</small><p>No sign-in account on this device. Sign up with an invitation or restore your encrypted account backup.</p><button class="pri" onclick="signupNavigate('join')">Sign Up</button><label>Restore account backup<input type="file" accept=".json" onchange="importAll(this.files[0])"></label>${S.users.length?'':'<button onclick="signupNavigate(\'owner\')">Set up original owner</button>'}</div>`;
+  return `<div class="auth"><div class="logo">✦ SAMI NOVA</div><small>Sign In · Personal &amp; Family Manager</small><select id="au" aria-label="Account">${us.map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.role==='owner'?' (Owner)':u.status==='pending'?' (Pending approval)':''}</option>`).join('')}</select><input id="apin" type="password" maxlength="128" placeholder="PIN / Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button class="pri" onclick="login()">Unlock</button><button onclick="signupNavigate('join')">Sign Up — Join family</button></div>`}
+
+/* ===== targets logic ===== */
+function occurs(t,d){if(d<t.start)return false;
+  switch(t.rep){case'daily':return true;
+    case'weekly':return new Date(d+'T00:00:00').getDay()===new Date(t.start+'T00:00:00').getDay();
+    case'monthly':{const last=new Date(+d.slice(0,4),+d.slice(5,7),0).getDate();return +d.slice(8)===Math.min(+t.start.slice(8),last)}
+    default:return d===t.start}}
+function dayStat(T,d){const L=T.filter(t=>!t.del&&occurs(t,d)),n=L.filter(t=>t.done.includes(d)).length;return [n,L.length,L.length?Math.round(100*n/L.length):0]}
+function rangeStat(T,a,b){let n=0,t=0;for(let d=a;d<=b;d=addDays(d,1)){const s=dayStat(T,d);n+=s[0];t+=s[1]}return [n,t,t?Math.round(100*n/t):0]}
+function streak(T){let d=today(),c=0,s=dayStat(T,d);if(s[1]===0||s[0]<s[1])d=addDays(d,-1);
+  for(let i=0;i<365;i++){s=dayStat(T,d);if(s[1]===0||s[0]<s[1])break;c++;d=addDays(d,-1)}return c}
+const overdue=(T,d)=>T.filter(t=>!t.del&&t.rep==='once'&&t.start<d&&!t.done.includes(t.start));
+const sortT=(a,b)=>b.pri-a.pri||(a.time||'99').localeCompare(b.time||'99');
+const REP={once:'Once',daily:'Daily',weekly:'Weekly',monthly:'Monthly'};
+function taskRow(t,d,del){return `<div class="row p${t.pri}"><input type="checkbox" aria-label="Done" ${t.done.includes(d)?'checked':''} onchange="toggleDone('${t.id}','${d}')"><div class="grow">${esc(t.t)}<br><small>${t.time?'⏰ '+esc(t.time)+' · ':''}${REP[t.rep]}${t.shared?'<span class="badge">Shared</span>':''}${t.by&&t.by!==t.u?'<span class="badge">Assigned</span>':''}</small></div>${del?`<button aria-label="Delete" onclick="delTask('${t.id}')">×</button>`:''}</div>`}
+function toggleDone(id,d){if(d>today())return toast("Future targets cannot be completed yet");const t=S.tasks.find(x=>x.id===id&&x.u===me.id);if(!t)return;t.done=t.done.includes(d)?t.done.filter(x=>x!==d):[...t.done,d];put('tasks',t);render()}
+function delTask(id){if(confirm('Delete this target?')){rm('tasks',id);render()}}
+function addTask(){const t=$('tt').value.trim();if(!t)return toast('Enter a title');
+  put('tasks',{id:uid(),u:me.id,t:t.slice(0,120),start:$('td').value||today(),rep:$('tr').value,pri:+$('tp').value,time:$('tm').value,shared:$('ts').checked,done:[]});render()}
+function moveToday(id){const t=S.tasks.find(x=>x.id===id&&x.u===me.id);if(!t||t.del)return;t.start=today();put('tasks',t);render()}
+
+function editTarget(id){const t=mine('tasks').find(x=>x.id===id);if(!t)return;modal(`<h3>Edit target</h3><input id="et" maxlength="120" value="${esc(t.t)}"><input id="etime" type="time" value="${esc(t.time||'')}"><select id="ep">${[1,2,3].map(x=>`<option value="${x}" ${x===t.pri?'selected':''}>${['','Low','Normal','High'][x]}</option>`).join('')}</select><button class="pri" onclick="commitTarget('${t.id}')">Save changes</button><small>Schedule and completion history are preserved.</small>`)}
+function commitTarget(id){const t=mine('tasks').find(x=>x.id===id);if(!t)return;const title=$('et').value.trim();if(!title)return toast('Enter title');put('tasks',{...t,t:title,time:$('etime').value,pri:+$('ep').value});closeModal();render()}
+/* ===== money ===== */
+function moneyMonth(ym){const L=mine('money').map(r=>moneyCache.get(r.id)).filter(r=>r&&r.d.startsWith(ym)&&(r.currency||'PKR')===currency());let inc=0,exp=0;const cats={};
+  for(const r of L){if(r.type==='in')inc+=r.amt;else{exp+=r.amt;cats[r.cat]=(cats[r.cat]||0)+r.amt}}return {L,inc,exp,bal:inc-exp,cats}}
+async function addMoney(){const amt=parseFloat($('ma').value);if(!Number.isFinite(amt)||!(amt>0))return toast('Enter a valid amount');
+  const session=me;const r=await sealMoney({id:uid(),u:me.id,type:$('mt').value,currency:currency(),amt,cat:($('mc').value.trim()||'General').slice(0,30),note:$('mn').value.trim().slice(0,80),d:$('md').value||today()});if(me!==session)return;put('money',r);render()}
+
+/* ===== sections ===== */
+let calM=today().slice(0,7),calD=today(),monM=today().slice(0,7),edit={};
+const monthLabel=ym=>new Date(ym+'-01T00:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'});
+const shiftM=(ym,n)=>{const d=new Date(ym+'-01T00:00:00');d.setMonth(d.getMonth()+n);return ymd(d).slice(0,7)};
+const views={};
+views.home=async()=>{const T=mine('tasks'),d=today(),[n,tot,p]=dayStat(T,d),w=rangeStat(T,addDays(d,-6),d)[2],m=rangeStat(T,d.slice(0,8)+'01',d)[2],od=overdue(T,d),L=T.filter(t=>occurs(t,d)).sort(sortT),mo=moneyMonth(d.slice(0,7));
+  return `<div class="hero"><small>${esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))}</small><h2>Welcome, ${esc(me.name)}</h2><b>${p}% today</b>${bar(p)}<small>${n} of ${tot} done · 🔥 ${streak(T)} day streak</small></div>
+  <div class="grid"><div class="tile"><small>Last 7 days</small><b>${w}%</b></div><div class="tile"><small>This month</small><b>${m}%</b></div><div class="tile"><small>Overdue</small><b class="${od.length?'warn':''}">${od.length}</b></div><div class="tile"><small>Month balance</small><b style="font-size:20px">${fmt(mo.bal)}</b></div></div>
+  ${me.role==='owner'&&S.users.some(u=>u.status==='pending')?`<div class="card"><h3 class="warn">Approval needed</h3><p>${S.users.filter(u=>u.status==='pending').length} family request(s) waiting.</p><button class="pri" onclick="page='family';render()">Review requests</button></div>`:''}
+  ${od.length?`<div class="card"><h3 class="warn">NOVA reminder</h3><p>${od.length} unfinished target(s) from earlier days. Open Targets to finish or move them to today.</p></div>`:''}
+  <div class="card"><h3>Today</h3>${L.length?L.map(t=>taskRow(t,d)).join(''):'<p>No targets today. Add one in Targets.</p>'}</div>`};
+views.targets=async()=>{const T=mine('tasks'),d=today(),od=overdue(T,d),L=T.filter(t=>occurs(t,d)).sort(sortT),all=[...T].sort((a,b)=>a.start.localeCompare(b.start));
+  return `<div class="card"><h3>New target</h3><div class="form"><input id="tt" class="full" placeholder="Target title" maxlength="120"><input id="td" type="date" value="${d}"><select id="tr"><option value="once">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select><select id="tp"><option value="1">Low</option><option value="2" selected>Normal</option><option value="3">High</option></select><input id="tm" type="time" aria-label="Reminder time"><label class="full"><input type="checkbox" id="ts"> Share progress with owner</label><button class="pri full" onclick="addTask()">Add target</button></div></div>
+  ${od.length?`<div class="card"><h3 class="warn">Overdue</h3>${od.map(t=>`<div class="row"><div class="grow">${esc(t.t)}<br><small>${esc(t.start)}</small></div><button onclick="moveToday('${t.id}')">Move to today</button><button onclick="toggleDone('${t.id}','${t.start}')">Done</button></div>`).join('')}</div>`:''}
+  <div class="card"><h3>Today</h3>${L.length?L.map(t=>taskRow(t,d)).join(''):'<p>Nothing scheduled.</p>'}</div>
+  <div class="card"><h3>All targets</h3>${all.length?all.map(t=>`<div class="row"><div class="grow">${esc(t.t)}<br><small>${REP[t.rep]} · from ${esc(t.start)}${t.time?' · '+esc(t.time):''}</small></div><button onclick="editTarget('${t.id}')">Edit</button><button aria-label="Delete" onclick="delTask('${t.id}')">×</button></div>`).join(''):'<p>No targets yet.</p>'}</div>`};
+views.calendar=async()=>{const T=mine('tasks'),[y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
+  let cells=['S','M','T','W','T','F','S'].map(x=>`<div class="wk">${x}</div>`).join('');for(let i=0;i<first;i++)cells+='<i></i>';
+  for(let d=1;d<=days;d++){const ds=`${calM}-${pad(d)}`,[n,t,p]=dayStat(T,ds);cells+=`<button class="day ${ds===calD?'sel':''} ${t?(p===100?'full':n?'part':'none'):''}" onclick="calD='${ds}';render()">${d}${t?`<small>${n}/${t}</small>`:''}</button>`}
+  const L=T.filter(t=>occurs(t,calD)).sort(sortT);
+  return `<div class="card"><div class="row"><button aria-label="Previous month" onclick="calM=shiftM(calM,-1);calD=calM+'-01';render()">‹</button><h3 class="grow" style="text-align:center;margin:0">${esc(monthLabel(calM))}</h3><button aria-label="Next month" onclick="calM=shiftM(calM,1);calD=calM+'-01';render()">›</button></div><div class="cal">${cells}</div><small>Green: all done · Yellow: partly · Red: none</small></div>
+  <div class="card"><h3>${esc(calD)}</h3>${L.length?L.map(t=>taskRow(t,calD)).join(''):'<p>No targets on this day.</p>'}</div>`};
+views.money=async()=>{const M=moneyMonth(monM),cats=Object.entries(M.cats).sort((a,b)=>b[1]-a[1]),mx=cats[0]?.[1]||1;
+  return `<div class="card"><div class="row"><button aria-label="Previous month" onclick="monM=shiftM(monM,-1);render()">‹</button><h3 class="grow" style="text-align:center;margin:0">${esc(monthLabel(monM))}</h3><button aria-label="Next month" onclick="monM=shiftM(monM,1);render()">›</button></div>
+  <div class="grid" style="margin:10px 0 0"><div class="tile"><small>Income</small><b class="ok" style="font-size:20px">${fmt(M.inc)}</b></div><div class="tile"><small>Expense</small><b class="bad" style="font-size:20px">${fmt(M.exp)}</b></div></div><p>Balance: <b>${fmt(M.bal)}</b></p></div>
+  <div class="card"><h3>Add entry — ${currency()}</h3><label>Currency <select onchange="me.currency=this.value;save();render()">${['PKR','SAR','USD'].map(c=>`<option ${currency()===c?'selected':''}>${c}</option>`).join('')}</select></label><div class="form"><select id="mt"><option value="out">Expense</option><option value="in">Income</option></select><input id="ma" type="number" inputmode="decimal" min="0" placeholder="Amount"><input id="mc" placeholder="Category" maxlength="30"><input id="mn" placeholder="Note" maxlength="80"><input id="md" type="date" value="${today()}"><button class="pri" onclick="addMoney()">Add</button></div></div>
+  ${cats.length?`<div class="card"><h3>Spending by category</h3>${cats.map(([c,v])=>`<div><small>${esc(c)} · ${fmt(v)}</small>${bar(Math.round(100*v/mx))}</div>`).join('')}</div>`:''}
+  <div class="card"><h3>Entries</h3>${M.L.length?[...M.L].sort((a,b)=>b.d.localeCompare(a.d)).map(r=>`<div class="row"><div class="grow">${esc(r.cat)}${r.note?' · '+esc(r.note):''}<br><small>${esc(r.d)}</small></div><b class="${r.type==='in'?'ok':'bad'}">${r.type==='in'?'+':'−'}${fmt(r.amt)}</b><button aria-label="Delete" onclick="rm('money','${r.id}');render()">×</button></div>`).join(''):'<p>No entries this month.</p>'}</div>`};
+views.more=async()=>{const items=[['diary','📖 Diary'],['notes','📝 Notes'],['vault','🔒 Vault'],['alarms','⏰ Alarms'],...(me.role==='owner'?[['family','👪 Family']]:[]),['settings','⚙ Settings']];
+  const pend=S.users.filter(u=>u.status==='pending').length;
+  return `<div class="grid">${items.map(([k,l])=>`<button class="tile" style="text-align:left;font-size:17px" onclick="page='${k}';render()">${l}${k==='family'&&pend&&me.role==='owner'?`<span class="badge">${pend} pending</span>`:''}</button>`).join('')}</div><button class="bad btn" onclick="lock()">Lock now</button>`};
+
+/* encrypted journal (diary / notes) */
+const dc={};
+function filterJournal(q){for(const r of document.querySelectorAll("[data-journal]"))r.style.display=(r.textContent+' '+(dc[r.dataset.journal]?.b||'')).toLowerCase().includes(q.toLowerCase())?'':'none'}
+async function journal(c,label,titled){const L=mine(c).sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts);
+  for(const r of L)dc[r.id]={t:titled?await decT(r.title):'',b:await decT(r.body)};
+  const e=edit[c],cur=e&&dc[e]?dc[e]:{t:'',b:''},rec=e?S[c].find(r=>r.id===e):null;
+  return `<div class="card"><h3>${label} <span class="badge">🔒 encrypted with your PIN</span></h3><div class="form">${titled?`<input id="jt" class="full" placeholder="Title" maxlength="80" value="${esc(cur.t)}">`:''}<input id="jd" type="date" value="${esc(rec?rec.d:today())}"><textarea id="jb" rows="7" placeholder="Write here...">${esc(cur.b)}</textarea><button class="pri full" onclick="saveJ('${c}',${titled})">${e?'Update':'Save'}</button>${e?`<button class="full" onclick="edit['${c}']=null;render()">Cancel edit</button>`:''}</div></div>
+  <div class="card"><input placeholder="Search entries" oninput="filterJournal(this.value)">${L.length?L.map(r=>`<div class="row" data-journal="${esc(r.id)}"><div class="grow"><b>${esc(titled?(dc[r.id].t||'(no title)'):r.d)}</b><br><small>${esc(r.d)} · ${esc(dc[r.id].b.slice(0,70))}</small></div><button onclick="edit['${c}']='${r.id}';render();scrollTo(0,0)">Edit</button><button aria-label="Delete" onclick="if(confirm('Delete?')){rm('${c}','${r.id}');render()}">×</button></div>`).join(''):'<p>Nothing saved yet.</p>'}</div>`}
+async function saveJ(c,titled){const b=$('jb').value;if(!b.trim())return toast('Write something first');
+  const session=me,k=KEY,id=edit[c]||uid(),d=$('jd').value||today(),title=titled?$('jt').value:'';const rec={id,u:session.id,d,body:await encT(b,k)};if(titled)rec.title=await encT(title,k);if(me!==session||KEY!==k)return;
+  put(c,rec);edit[c]=null;render();toast('Saved')}
+views.diary=()=>journal('diary','Diary',false);
+views.notes=()=>journal('notes','Private notes',true);
+
+/* vault */
+let curUrl=null;
+views.vault=async()=>{const all=(await idbDo('readonly',s=>s.getAll()))||[],L=all.filter(f=>f.u===me.id&&f.kind!=='alarm');const rows=[];
+  for(const f of L)rows.push({id:f.id,name:await decT(f.name),size:f.size,type:f.type});
+  let usage='';try{const e=await navigator.storage.estimate();usage=`<p>Browser storage used: ${(e.usage/1048576).toFixed(1)} MB of ${(e.quota/1048576).toFixed(0)} MB</p>`}catch{}
+  return `<div class="card"><h3>Private vault <span class="badge">🔒 encrypted</span></h3><p>Photos, videos, documents. Max 10 MB each. Files stay on this device (not synced).</p><input type="file" id="vf" multiple onchange="addFiles(this.files)">${usage}</div>
+  <div class="card">${rows.length?rows.map(f=>`<div class="row"><div class="grow">${esc(f.name)}<br><small>${(f.size/1024).toFixed(0)} KB</small></div><button onclick="openFile('${f.id}')">Open</button><button aria-label="Delete" onclick="delFile('${f.id}')">×</button></div>`).join(''):'<p>No files yet.</p>'}</div>`};
+async function addFiles(fl){const session=me,k=KEY;for(const f of fl){if(f.size>10485760){toast(f.name+' is over 10 MB');continue}
+  const data=await encBuf(await f.arrayBuffer(),k),name=await encT(f.name,k);if(me!==session||KEY!==k)return;
+  await idbDo('readwrite',s=>s.put({id:uid(),u:session.id,name,type:f.type,size:f.size,data}))}render()}
+async function openFile(id){const f=await idbDo('readonly',s=>s.get(id));if(!f||f.u!==me.id)return;
+  const buf=await decBuf(f.data),name=await decT(f.name);if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(new Blob([buf],{type:f.type}));
+  let pv='';if(f.type.startsWith('image/'))pv=`<img src="${curUrl}" alt="">`;else if(f.type.startsWith('video/'))pv=`<video src="${curUrl}" controls></video>`;else if(f.type==='application/pdf')pv=`<embed src="${curUrl}" type="application/pdf">`;
+  modal(`<h3>${esc(name)}</h3>${pv}<a class="btn" style="color:inherit" href="${curUrl}" download="${esc(name)}"><button class="pri" style="width:100%">Download</button></a>`)}
+async function delFile(id){const f=await idbDo('readonly',s=>s.get(id));if(!me||!f||f.u!==me.id)return;if(confirm('Delete this file?')){await idbDo('readwrite',s=>s.delete(id));render()}}
+function modal(h){$('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet">${h}<button onclick="closeModal()">Close</button></div></div>`}
+function closeModal(){$('modal').innerHTML='';if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}}
+
+/* alarms + reminders */
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+views.alarms=async()=>{const L=mine('alarms').sort((a,b)=>a.time.localeCompare(b.time));
+  const perm='Notification' in window?Notification.permission:'unsupported';
+  return `<div class="card"><h3>New alarm</h3><div class="form"><input id="at" type="time" value="08:00"><input id="an2" placeholder="Name" maxlength="40"><div class="chips full">${DN.map((n,i)=>`<label><input type="checkbox" class="dw" value="${i}">${n}</label>`).join('')}</div><small class="full">No day selected = rings once a day, every day.</small><button class="pri full" onclick="addAlarm()">Add alarm</button></div></div>
+  <div class="card">${L.length?L.map(a=>`<div class="row"><input type="checkbox" aria-label="Enabled" ${a.on?'checked':''} onchange="togAlarm('${a.id}')"><div class="grow"><b>${esc(a.time)}</b> · ${esc(a.name)}<br><small>${a.days.length?a.days.map(i=>DN[i]).join(' '):'Every day'}</small></div><button aria-label="Delete" onclick="rm('alarms','${a.id}');render()">×</button></div>`).join(''):'<p>No alarms.</p>'}<div class="form"><button onclick="notify('Test alarm','NOVA is working')">Test sound</button>${perm==='default'?'<button onclick="askPerm()">Enable notifications</button>':''}</div>
+  <div class="form"><label>Custom alarm audio (MP3 / voice recording)<input type="file" accept="audio/*" onchange="saveAlarmAudio(this.files[0])"></label><button onclick="clearAlarmAudio()">Use default beep</button></div><p class="warn">Web alarms ring while NOVA is open and unlocked. For reliable background reminders use Telegram reminders (Settings) or the Android app.</p></div>`};
+function addAlarm(){const days=[...document.querySelectorAll('.dw:checked')].map(x=>+x.value);put('alarms',{id:uid(),u:me.id,time:$('at').value||'08:00',name:($('an2').value||'Alarm').slice(0,40),days,on:true});render()}
+function togAlarm(id){const a=S.alarms.find(x=>x.id===id&&x.u===me.id&&!x.del);if(!a)return;a.on=!a.on;put('alarms',a)}
+async function askPerm(){try{await Notification.requestPermission()}catch{}render()}
+let AC=null;document.addEventListener('click',()=>{try{AC??=new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch{}});
+function beep(){if(!AC)return;for(let i=0;i<3;i++){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;const t=AC.currentTime+i*.4;g.gain.setValueAtTime(.2,t);o.start(t);o.stop(t+.25)}}
+const audioId=()=> 'alarm-audio-'+me.id;
+async function migrateAudio(){const a=S.cfg.audio?.[me.id];if(!a)return;try{await idbDo('readwrite',x=>x.put({id:audioId(),u:me.id,type:a.type,data:unb64(a.data).buffer,kind:'alarm'}));delete S.cfg.audio[me.id];save()}catch(e){toast('Audio migration failed; original retained')}}
+async function saveAlarmAudio(f){if(!f)return;if(f.size>1500000)return toast('Audio must be under 1.5 MB');try{const data=await encBuf(enc.encode(b64(await f.arrayBuffer())));await idbDo('readwrite',x=>x.put({id:audioId(),u:me.id,type:f.type,data,kind:'alarm'}));toast('Custom sound saved')}catch(e){toast(e.message)} }
+async function clearAlarmAudio(){await idbDo('readwrite',x=>x.delete(audioId()));if(S.cfg.audio)delete S.cfg.audio[me.id];save();toast('Default sound restored')}
+async function notify(t,b){try{const a=await idbDo('readonly',x=>x.get(audioId()));if(a){const url=URL.createObjectURL(new Blob([unb64(dec.decode(await decBuf(a.data)))],{type:a.type}));const audio=new Audio(url);audio.onended=()=>URL.revokeObjectURL(url);try{await audio.play()}catch(e){URL.revokeObjectURL(url);beep()}}else beep()}catch{beep()}if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  const el=document.createElement('div');el.className='banner';el.innerHTML=`<b>${esc(t)}</b><span>${esc(b||'')}</span><button class="pri" onclick="this.parentNode.remove()">OK</button>`;document.body.appendChild(el);
+  if('Notification' in window&&Notification.permission==='granted'){try{const r=await navigator.serviceWorker.getRegistration();r?r.showNotification(t,{body:b,icon:'icon-192.png',tag:t+b}):new Notification(t,{body:b})}catch{}}}
+const fired=new Set();
+setInterval(()=>{if(!me)return;const n=new Date(),hm=`${pad(n.getHours())}:${pad(n.getMinutes())}`,d=today();
+  for(const a of mine('alarms'))if(a.on&&a.time===hm&&(!a.days.length||a.days.includes(n.getDay()))){const k=d+a.id+hm;if(!fired.has(k)){fired.add(k);notify('⏰ '+a.name,hm)}}
+  for(const t of mine('tasks'))if(t.time===hm&&occurs(t,d)&&!t.done.includes(d)){const k=d+t.id+hm;if(!fired.has(k)){fired.add(k);notify('Target reminder',t.t)}}
+  if(now()-lastAct>=S.cfg.lock*60000&&S.cfg.lock>0)lock()},15000);
+function checkIdle(){if(me&&S.cfg.lock>0&&now()-lastAct>=S.cfg.lock*60000){lock();return true}return false}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIdle()});window.addEventListener('pageshow',checkIdle);
+['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>{if(!checkIdle())lastAct=now()},{passive:true,capture:true}));
+
+/* family (owner) */
+const FAMILY_LIMIT=10;
+const occupied=()=>S.users.filter(u=>u.role==='member'&&['approved','disabled'].includes(u.status)).length;
+views.family=async()=>{if(me.role!=='owner')return '<div class="card">Owner only.</div>';
+  const d=today(),pend=S.users.filter(u=>u.status==='pending'),inv=S.users.filter(u=>u.status==='invited'),mem=S.users.filter(u=>u.role==='member'&&(u.status==='approved'||u.status==='disabled'));
+  const sh=id=>S.tasks.filter(t=>!t.del&&t.u===id&&t.shared);
+  return `<div class="card"><h3>Private family access</h3><b>${occupied()} / ${FAMILY_LIMIT} seats occupied</b>${bar(Math.min(100,occupied()*10))}<p>${Math.max(0,FAMILY_LIMIT-occupied())} seats available · ${pend.length} pending. Disabled accounts retain their seat.</p><small>Server approval required for every member login.</small></div>${pend.length?`<div class="card"><h3 class="warn">Waiting for approval</h3>${pend.map(u=>`<div class="row"><div class="grow">${esc(u.name)}${u.email?`<br><small>${esc(u.email)}</small>`:''}</div><button class="pri" ${occupied()>=FAMILY_LIMIT?'disabled':''} onclick="setStatus('${u.id}','approved')">Approve</button><button class="bad btn" onclick="rmUser('${u.id}')">Reject</button></div>`).join('')}</div>`:''}
+  <div class="card"><button onclick="doSync(true)">Refresh family</button><h3>Family performance <span class="badge">shared targets only</span></h3>${mem.length?mem.map(u=>{const T=sh(u.id),[n,t,p]=dayStat(T,d),w=rangeStat(T,addDays(d,-6),d)[2],m=rangeStat(T,d.slice(0,8)+'01',d)[2];
+    return `<div class="row" style="flex-wrap:wrap"><div class="grow"><b>${esc(u.name)}</b>${u.status==='disabled'?'<span class="badge">disabled</span>':''}${bar(p)}<small>Today ${t?n+'/'+t:'no shared targets'} · 7 days ${w}% · month ${m}%</small></div><button onclick="setStatus('${u.id}','${u.status==='disabled'?'approved':'disabled'}')">${u.status==='disabled'?'Enable':'Disable'}</button><button class="bad btn" onclick="rmUser('${u.id}')">Revoke</button></div>`}).join(''):'<p>No members yet. Create an invite below.</p>'}</div>
+  <div class="card"><h3>Invite member</h3><div class="form"><input id="inn" placeholder="Member name" maxlength="30"><button class="pri" onclick="invite()">Create invite code</button></div>${inv.map(u=>`<div class="row"><div class="grow">${esc(u.name)}<br><code>${esc(u.code)}</code></div><button onclick="rmUser('${u.id}')">×</button></div>`).join('')}</div>
+  <div class="card"><h3>Assign target</h3><div class="form"><select id="am">${mem.filter(u=>u.status==='approved').map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}</select><input id="at2" placeholder="Target" maxlength="120"><input id="ad" type="date" value="${d}"><select id="ar"><option value="once">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select><input id="atm" type="time"><button class="pri" onclick="toast('Assigned targets are not enabled on the server yet')">Assign</button></div></div>`};
+let inviteBusy=false;async function invite(){if(me?.role!=='owner'||inviteBusy)return;if(occupied()>=FAMILY_LIMIT)return toast('Family is full');const n=$('inn').value.trim();if(!n)return toast('Enter a name');const session=me;inviteBusy=true;try{const j=await adminPost('/admin/invitations',{name:n});if(me!==session)return;if(typeof j.code!=='string'||!j.code||j.code.length>128)throw Error('Invalid invitation response');modal('<h3>Invite '+esc(n)+'</h3><p>Valid for 24 hours. Single use. Share privately with the intended member. Owner approval required after joining.</p><code>'+esc(j.code)+'</code>')}catch(e){toast(e.message)}finally{inviteBusy=false}}
+let statusBusy=false;async function setStatus(id,status){if(me?.role!=='owner'||statusBusy)return;statusBusy=true;try{await refreshMembers();const u=S.users.find(x=>x.id===id&&x.role==='member');if(!u)throw Error('Member not found');if(status==='approved'&&!['approved','disabled'].includes(u.status)&&occupied()>=FAMILY_LIMIT)throw Error('Maximum 10 family members');await adminPost('/admin/status',{uid:id,status});S.users.find(u=>u.id===id).status=status;save();render()}catch(e){toast(e.message)}finally{statusBusy=false}}
+async function rmUser(id){if(!confirm('Revoke or reject this member? This frees their seat. Existing offline copies cannot be remotely erased.'))return;await setStatus(id,'rejected')}
+async function refreshMembers(){const srv=serverURL(S.cfg.server),ak=await secret(S.cfg.adm);const r=await timedFetch(srv+'/admin/members',{headers:{'X-Admin-Key':ak}});if(!r.ok)throw Error('Member list unavailable');const j=await r.json();for(const v of [...j.users,...j.invites.map(x=>({...x,status:'invited'}))]){if(!safeId(v.uid)||v.uid===me.id)continue;let u=S.users.find(x=>x.id===v.uid);if(u){u.status=v.status;u.name=v.name;if(v.email)u.email=v.email}else S.users.push({id:v.uid,name:v.name,email:v.email,role:'member',status:v.status})}save()}
+function assign(){const m=$('am').value,t=$('at2').value.trim();if(!m||!t)return toast('Choose member and title');
+  put('tasks',{id:uid(),u:m,by:me.id,t:t.slice(0,120),start:$('ad').value||today(),rep:$('ar').value,pri:2,time:$('atm').value,shared:true,done:[]});render();toast('Assigned')}
+
+/* settings, backup, sync */
+views.settings=async()=>{const own=me.role==='owner',tok=await secret(S.cfg.tok[me.id]),adm=own?await secret(S.cfg.adm):'';
+  const ls=S.cfg.lastSync?new Date(S.cfg.lastSync).toLocaleString():'never';
+  return `<div class="card"><h3>Security</h3><div class="form"><label class="full">Auto-lock<select id="sl" onchange="S.cfg.lock=+this.value;save()"><option value="1" ${S.cfg.lock==1?'selected':''}>1 minute</option><option value="5" ${S.cfg.lock==5?'selected':''}>5 minutes</option><option value="15" ${S.cfg.lock==15?'selected':''}>15 minutes</option><option value="30" ${S.cfg.lock==30?'selected':''}>30 minutes</option><option value="0" ${S.cfg.lock==0?'selected':''}>Never</option></select></label><input id="op" type="password" maxlength="128" placeholder="Current PIN"><input id="np" type="password" maxlength="128" placeholder="New password (12+ characters)"><input id="np2" type="password" maxlength="128" placeholder="Repeat new PIN"><button class="pri full" onclick="changePin()">Change PIN</button></div></div>
+  <div class="card"><h3>Cloud sync</h3><p>Last sync: ${esc(ls)}</p><div class="form"><input id="sv" class="full" placeholder="https://nova-api.samiaitools.com" value="${esc(S.cfg.server)}"><input id="st" class="full" type="password" placeholder="My sync token" value="${esc(tok)}">${own?`<input id="sa" class="full" type="password" placeholder="Admin key (owner only)" value="${esc(adm)}">`:''}<button class="pri" onclick="saveSync()">Save</button><button onclick="doSync(true)">Sync now</button>${own?'<button onclick="regSelf()">Register me on server</button>':''}</div><p>Targets, money, diary, notes and alarms sync. Money, diary and notes are encrypted before leaving the device. Old backups may still contain unencrypted finance records. Files stay local.</p></div>
+  <div class="card"><h3>Backup</h3><div class="form"><button class="pri" onclick="exportAll()">Export encrypted personal backup</button><label style="flex:1 1 140px"><span class="mut">Restore backup</span><input type="file" accept=".json" onchange="importAll(this.files[0])"></label></div></div>
+  <div class="card"><h3>Telegram reminders</h3><label>Reminder timezone<input id="tz" value="${esc(me.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone)}"></label><button onclick="saveTimezone()">Save timezone</button><p>After the backend is running, open your NOVA Telegram bot and send <code>/link YOUR_SYNC_TOKEN</code>. You then get task reminders and a daily report there, even when the app is closed.</p></div>
+  <div class="card"><h3>Install</h3><p>Chrome: menu → Install app / Add to Home screen. Works offline after the first load.</p></div>`};
+async function saveTimezone(){try{const timezone=$('tz').value.trim();new Intl.DateTimeFormat('en',{timeZone:timezone});me.timezone=timezone;save();doSync(true)}catch(e){toast('Invalid timezone')}}
+async function saveSync(){try{S.cfg.server=serverURL($('sv').value.trim())}catch(e){return toast(e.message)};S.cfg.tok[me.id]=$('st').value?await encT($('st').value.trim()):'';if(me.role==='owner'&&$('sa'))S.cfg.adm=$('sa').value?await encT($('sa').value.trim()):'';save();toast('Saved');doSync(true)}
+async function unlockKey(pin,u){const k=await encKey(pin,u.salt2,u.rounds||150000);if(!u.wrapped)return k;const raw=await decBuf(unb64(u.wrapped),k);return crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},true,['encrypt','decrypt'])}
+async function changePin(){const o=$('op').value,n=$('np').value,n2=$('np2').value;
+ if(await hashPin(o,me.salt,me.rounds||150000)!==me.hash)return toast('Current PIN is wrong');if(!PIN_RE.test(n)||n!==n2)return toast('Use matching passwords of 12+ characters');
+ try{const salt=rnd(),salt2=rnd(),nk=await encKey(n,salt2),raw=await crypto.subtle.exportKey('raw',KEY),wrapped=b64(await encBuf(raw,nk)),hash=await hashPin(n,salt);const old={...me};Object.assign(me,{salt,salt2,hash,wrapped,rounds:600000});try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){Object.assign(me,old);throw e}toast('Password changed; data preserved');render()}catch(e){toast('Password not changed: '+e.message)}}
+async function exportAll(){try{const pass=prompt('Choose a backup password (12+ characters). Keep it safe.');if(!pass||!PIN_RE.test(pass))return toast('Backup cancelled or password too short');const id=me.id,files=((await idbDo('readonly',x=>x.getAll()))||[]).filter(f=>f.u===id).map(f=>({...f,data:b64(f.data)}));const cfg={server:S.cfg.server,tok:S.cfg.tok[id],adm:me.role==='owner'?S.cfg.adm:'',audio:S.cfg.audio?.[id]};const records=Object.fromEntries(COLL.map(c=>[c,S[c].filter(r=>r.u===id)]));const salt=rnd(),k=await encKey(pass,salt),payload=await encT(JSON.stringify({user:me,records,files,cfg}),k);const blob=new Blob([JSON.stringify({app:'nova-vip',v:4,salt,payload})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`nova-private-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){toast('Backup failed: '+e.message)}}
+async function importAll(f){if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='nova-vip'||j.v!==4)throw Error('Use a V4 encrypted backup');const pass=prompt('Backup password');if(!pass)return;const k=await encKey(pass,j.salt),v=JSON.parse(dec.decode(await decBuf(unb64(j.payload),k)));const u=v.user,id=u.id;if(!id||!u.hash||!['owner','member'].includes(u.role))throw Error('Invalid account');if(me&&me.id!==id)throw Error('Backup belongs to another account');if(!me&&S.users.length)throw Error('Unlock the matching account first');if(!confirm('Restore this account backup? Newer local changes may be replaced.'))return;const files=v.files.map(x=>({...x,u:id,data:unb64(x.data).buffer}));await idbDo('readwrite',x=>{for(const f of files)x.put(f)});for(const c of COLL)S[c]=S[c].filter(r=>r.u!==id).concat(v.records[c].map(r=>({...r,u:id})));S.users=S.users.filter(x=>x.id!==id).concat(u);S.cfg.server=v.cfg.server;S.cfg.tok[id]=v.cfg.tok;if(u.role==='owner')S.cfg.adm=v.cfg.adm;if(v.cfg.audio){S.cfg.audio??={};S.cfg.audio[id]=v.cfg.audio}delete S.last[id];localStorage.setItem(SK,JSON.stringify(S));location.reload()}catch(e){toast('Restore failed: '+e.message)}}
+let syncError='';let syncT=null;function schedSync(){clearTimeout(syncT);syncT=setTimeout(()=>doSync(),4000)}
+function mergeIn(recs,onlyTasks){let n=0;for(const x of recs||[]){const{c,...r}=x;if(!COLL.includes(c)||(onlyTasks&&c!=='tasks')||!r.id||!r.u)continue;
+  if(r.u!==me.id&&(me.role!=='owner'||c!=='tasks'||(!r.shared&&!r.del)))continue;const i=S[c].findIndex(q=>q.id===r.id&&q.u===r.u);if(i<0){S[c].push(r);n++}else if(r.ts>S[c][i].ts){S[c][i]=r;n++}}return n}
+const versionKey=r=>r.c+":"+r.u+":"+r.id;
+function mergeVersioned(recs,versions,bases,sent,batch){let n=0;for(const r of recs||[]){const k=versionKey(r),v=versions?.[k];if(!v||!COLL.includes(r.c)||!safeId(r.id)||!safeId(r.u))continue;if(r.u!==me.id&&(me.role!=='owner'||r.c!=='tasks'||!r.shared))continue;const local=S[r.c].find(q=>q.id===r.id&&q.u===r.u);const uploaded=batch.find(q=>versionKey(q)===k);if(local&&local.ts!==sent[k]&&local.ts!==uploaded?.ts)continue;const {c,...data}=r;if(local)S[c][S[c].indexOf(local)]=data;else S[c].push(data);bases[k]=v;sent[k]=data.ts;n++}return n}
+async function syncConflict(res,bases,batch,manual,session,sent){const d=(await res.json()).detail;if(me!==session)return;const local=batch.find(r=>versionKey(r)===d.key);if(!local||!d.remote){toast('Sync conflict. No changes uploaded. Contact owner.');return}if(!manual){toast('Sync conflict — open Settings and tap Sync now');return}const choice=prompt('Sync conflict: '+local.c+'. Both versions are retained until you choose. Type LOCAL to keep this device or SERVER to keep the cloud version, or Cancel to leave both unchanged.');if(me!==session||!choice)return;const current=S[local.c].find(r=>r.id===local.id&&r.u===local.u);if(!current||current.ts!==local.ts)return toast('Record changed; retry sync');if(choice==='LOCAL'){bases[d.key]=d.version;save();schedSync();toast('Local version selected; retrying sync')}else if(choice==='SERVER'){const {c,...data}=d.remote;S[c][S[c].indexOf(current)]=data;bases[d.key]=d.version;sent[d.key]=data.ts;save();schedSync();render();toast('Cloud version selected')}else toast('Conflict left unresolved')}
+let syncing=false;
+async function doSync(manual){if(syncing)return;if(!me||!KEY||!navigator.onLine)return;const srv=S.cfg.server?serverURL(S.cfg.server):'';if(!srv){if(manual)toast('Set server URL first');return}
+  const L=(S.last[me.id]??={pull:0,push:0,apull:0,apush:0});L.sent??={};L.asent??={};if(!L.versions){L.versions={};L.pull=0}if(!L.aversions){L.aversions={};L.apull=0}const rk=r=>r.c+":"+r.u+":"+r.id;let ch=0;
+  syncing=true;const session=me;
+  try{const tok=await secret(S.cfg.tok[me.id]);
+    if(tok){const tz=await timedFetch(srv+'/timezone',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({timezone:me.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone})});if(me!==session)return;if(tz.status===401){me.status='disabled';save();lock();throw Error('Cloud access denied')}if(!tz.ok)throw Error('Timezone sync failed');await prepareMoney();if(me!==session)return;const recs=[];for(const c of COLL)for(const r of S[c])if(r.u===me.id&&L.sent[rk({c,...r})]!==r.ts)recs.push({c,...r});recs.sort((a,b)=>a.ts-b.ts);const batch=recs.slice(0,500);const t0=batch.length?(recs.length>500&&recs[500].ts===batch.at(-1).ts?batch.at(-1).ts-1:batch.at(-1).ts):L.push;
+      const res=await timedFetch(srv+'/sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({since:L.pull,recs:batch,versions:Object.fromEntries(batch.map(r=>[rk(r),L.versions[rk(r)]||0]))})});
+      if(res.status===401&&me===session){me.status='disabled';save();lock();throw Error('Cloud access denied')}if(res.status===409){await syncConflict(res,L.versions,batch,manual,session,L.sent);return}if(!res.ok)throw new Error('HTTP '+res.status);const j=await res.json();if(me!==session)return;ch+=mergeVersioned(j.recs,j.versions,L.versions,L.sent,batch);Object.assign(L.versions,j.acks||{});L.pull=j.now;for(const r of batch)L.sent[rk(r)]=r.ts;L.push=t0;if(recs.length>batch.length)schedSync()}
+    if(me!==session)return;if(me.role==='owner'){const ak=await secret(S.cfg.adm);if(ak){await refreshMembers();const all=S.tasks.filter(r=>r.by===me.id&&r.u!==me.id&&L.asent[rk({c:"tasks",...r})]!==r.ts).map(r=>({c:'tasks',...r})).sort((a,b)=>a.ts-b.ts),recs=all.slice(0,500),t0=recs.length?(all.length>500&&all[500].ts===recs.at(-1).ts?recs.at(-1).ts-1:recs.at(-1).ts):L.apush;
+      const res=await timedFetch(srv+'/admin/sync',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':ak},body:JSON.stringify({since:L.apull,recs,versions:Object.fromEntries(recs.map(r=>[rk(r),L.aversions[rk(r)]||0]))})});
+      if(res.status===409){await syncConflict(res,L.aversions,recs,manual,session,L.asent);return}if(!res.ok)throw new Error('Admin HTTP '+res.status);const j=await res.json();if(me!==session)return;ch+=mergeVersioned(j.recs,j.versions,L.aversions,L.asent,recs);Object.assign(L.aversions,j.acks||{});L.apull=j.now;for(const r of recs)L.asent[rk(r)]=r.ts;L.apush=t0;if(all.length>recs.length)schedSync()}}
+    S.cfg.lastSync=now();syncError='';save();if(manual)toast('Synced');if(ch||manual||page==='family')render()}
+  catch(e){syncError=e.message;if(manual)toast('Sync failed: '+e.message)}finally{syncing=false;updateNet()}}
+async function adminPost(path,body){if(me?.role!=='owner')throw Error('Owner only');const srv=(S.cfg.server||'').replace(/\/+$/,''),ak=await secret(S.cfg.adm);if(!srv||!ak)throw new Error('Set server URL and admin key first');
+  const r=await timedFetch(srv+path,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':ak},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function regSelf(){try{const j=await adminPost('/admin/users',{uid:me.id,name:me.name});S.cfg.tok[me.id]=await encT(j.token);save();toast('Registered');render()}catch(e){toast(e.message)}}
+async function regMember(id){const u=S.users.find(x=>x.id===id);try{const j=await adminPost('/admin/users',{uid:u.id,name:u.name});modal(`<h3>Sync token for ${esc(u.name)}</h3><p>Shown once. Give it to the member to paste in Settings → Cloud sync. Previous token stops working.</p><code>${esc(j.token)}</code>`)}catch(e){toast(e.message)}}
+
+/* ===== render ===== */
+function updateNet(){const el=$('net');if(el)el.textContent=(navigator.onLine?(syncError?'● Sync error: '+syncError:'● Online'):'● Offline')}
+let renderSeq=0;async function render(){const seq=++renderSeq;
+  if(!me){$('app').innerHTML=authView();return}
+  const tabs=[['home','⌂','Home'],['targets','✓','Targets'],['calendar','▦','Calendar'],['money','₨','Money'],['more','☰','More']];
+  const main=['home','targets','calendar','money'].includes(page)?page:'more';
+  let body;const session=me;try{if(page==='home'||page==='money')await prepareMoney();if(me!==session)return;body=await views[page]()}catch(e){console.error(e);body='<div class="card">Something went wrong. Try again.</div>'}
+  if(me!==session||seq!==renderSeq)return;
+  const back=!['home','targets','calendar','money','more'].includes(page)?`<button onclick="page='more';render()">‹ More</button>`:'';
+  $('app').innerHTML=`<header><div><h1>✦ SAMI NOVA <span class="badge">V6.1 PRO</span></h1><small id="net"></small></div><div>${back}<button aria-label="Lock" onclick="lock()">🔒 ${esc(me.name)}</button></div></header><main>${body}</main><nav>${tabs.map(([k,i,l])=>`<button class="${main===k?'on':''}" onclick="page='${k}';render()">${i} ${l}</button>`).join('')}</nav>`;
+  updateNet()}
+window.addEventListener('online',()=>{updateNet();doSync()});window.addEventListener('offline',updateNet);
+setInterval(()=>doSync(),120000);
+
+load();render();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Offline install unavailable',e));
+</script>
+<script src="nova-device-unlock.js"></script>
+</body>
+</html>
