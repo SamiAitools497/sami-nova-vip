@@ -85,7 +85,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(SK))}catch{S=null}
   S.cfg=Object.assign({server:'',tok:{},adm:'',lock:30},S.cfg);if(!S.cfg.lock30Migrated){S.cfg.lock=30;S.cfg.lock30Migrated=true;save()}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));return true}catch{toast('Storage full. Export a backup and free space.');return false}}
 function stamp(){S.clock=Math.max(now(),(S.clock||0)+1);return S.clock}
-function put(c,rec){rec.ts=stamp();const i=S[c].findIndex(r=>r.id===rec.id);i<0?S[c].push(rec):S[c][i]=rec;if(save())schedSync()}
+function put(c,rec){rec.ts=stamp();const i=S[c].findIndex(r=>r.id===rec.id&&r.u===rec.u);i<0?S[c].push(rec):S[c][i]=rec;if(save())schedSync()}
 function rm(c,id){const r=S[c].find(r=>r.id===id&&r.u===me.id);if(r){r.del=1;r.ts=stamp();save();schedSync()}}
 const mine=c=>S[c].filter(r=>r.u===me.id&&!r.del);
 let moneyCache=new Map();
@@ -113,7 +113,7 @@ async function setupOwner(){const n=$('an').value.trim(),p=$('ap').value,p2=$('a
 async function login(){const id=$('au').value,pin=$('apin').value;const u=S.users.find(x=>x.id===id);if(!u)return;
   const f=(S.fail[id]??={n:0,until:0});if(now()<f.until)return toast(`Locked. Try again in ${Math.ceil((f.until-now())/1000)}s`);
   if(await hashPin(pin,u.salt,u.rounds||150000)!==u.hash){f.n++;if(f.n>=5)f.until=now()+30000*2**Math.min(f.n-5,6);save();return toast('Wrong PIN')}
-  f.n=0;f.until=0;KEY=await unlockKey(pin,u);if(u.role==='member'){try{if(!navigator.onLine)throw Error('Internet required to verify owner approval');if(!S.cfg.tok[u.id])throw Error('No member access token');const r=await timedFetch(serverURL(S.cfg.server)+'/account',{signal:AbortSignal.timeout(5000),headers:{Authorization:'Bearer '+await secret(S.cfg.tok[u.id])}});if(!r.ok)throw Error('Access denied or approval unavailable');const account=await r.json();u.status=account.status;save();if(u.status!=='approved')throw Error('Owner approval required: '+u.status)}catch(e){KEY=null;return toast(e.message)}}if(u.status!=='approved'){KEY=null;return toast('Account '+u.status)}me=u;page='home';lastAct=now();await migrateAudio();save();render();if(!u.rounds)toast('Upgrade your old PIN in Settings');doSync()}
+  f.n=0;f.until=0;KEY=await unlockKey(pin,u);if(u.role==='member'){try{if(!navigator.onLine)throw Error('Internet required to verify owner approval');if(!S.cfg.tok[u.id])throw Error('No member access token');const r=await timedFetch(serverURL(S.cfg.server)+'/account',{signal:AbortSignal.timeout(5000),headers:{Authorization:'Bearer '+await secret(S.cfg.tok[u.id])}});if(!r.ok)throw Error('Access denied or approval unavailable');const account=await r.json();u.status=account.status;save();if(u.status!=='approved')throw Error('Owner approval required: '+u.status)}catch(e){KEY=null;return toast(e.message)}}if(u.status!=='approved'){KEY=null;return toast('Account '+u.status)}me=u;page='home';lastAct=now();if(u.role==='member'){S.last[u.id]??={};S.last[u.id].pull=0;}await migrateAudio();save();render();if(!u.rounds)toast('Upgrade your old PIN in Settings');doSync()}
 function serverURL(v){const u=new URL(v);if(u.protocol!=='https:' && !(u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))throw Error('HTTPS server required');return u.href.replace(/\/+$/,'')}
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NOVA_SERVER='https://nova-api.samiaitools.com';
@@ -318,15 +318,15 @@ function mergeVersioned(recs,versions,bases,sent,batch){let n=0;for(const r of r
 async function syncConflict(res,bases,batch,manual,session,sent){const d=(await res.json()).detail;if(me!==session)return;const local=batch.find(r=>versionKey(r)===d.key);if(!local||!d.remote){toast('Sync conflict. No changes uploaded. Contact owner.');return}if(!manual){toast('Sync conflict — open Settings and tap Sync now');return}const choice=prompt('Sync conflict: '+local.c+'. Both versions are retained until you choose. Type LOCAL to keep this device or SERVER to keep the cloud version, or Cancel to leave both unchanged.');if(me!==session||!choice)return;const current=S[local.c].find(r=>r.id===local.id&&r.u===local.u);if(!current||current.ts!==local.ts)return toast('Record changed; retry sync');if(choice==='LOCAL'){bases[d.key]=d.version;save();schedSync();toast('Local version selected; retrying sync')}else if(choice==='SERVER'){const {c,...data}=d.remote;S[c][S[c].indexOf(current)]=data;bases[d.key]=d.version;sent[d.key]=data.ts;save();schedSync();render();toast('Cloud version selected')}else toast('Conflict left unresolved')}
 let syncing=false;
 async function doSync(manual){if(syncing)return;if(!me||!KEY||!navigator.onLine)return;const srv=S.cfg.server?serverURL(S.cfg.server):'';if(!srv){if(manual)toast('Set server URL first');return}
-  const L=(S.last[me.id]??={pull:0,push:0,apull:0,apush:0});L.sent??={};L.asent??={};if(!L.versions){L.versions={};L.pull=0}if(!L.aversions){L.aversions={};L.apull=0}const rk=r=>r.c+":"+r.u+":"+r.id;let ch=0;
+  const L=(S.last[me.id]??={pull:0,push:0,apull:0,apush:0});L.sent??={};L.asent??={};if(!L.versions){L.versions={};L.pull=0}if(!L.aversions){L.aversions={};L.apull=0}if(me.role==='member'&&manual)L.pull=0;const rk=r=>r.c+":"+r.u+":"+r.id;let ch=0;
   syncing=true;const session=me;
   try{const tok=await secret(S.cfg.tok[me.id]);
     if(tok){const tz=await timedFetch(srv+'/timezone',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({timezone:me.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone})});if(me!==session)return;if(tz.status===401){me.status='disabled';save();lock();throw Error('Cloud access denied')}if(!tz.ok)throw Error('Timezone sync failed');await prepareMoney();if(me!==session)return;const recs=[];for(const c of COLL)for(const r of S[c])if(r.u===me.id&&L.sent[rk({c,...r})]!==r.ts)recs.push({c,...r});recs.sort((a,b)=>a.ts-b.ts);const batch=recs.slice(0,500);const t0=batch.length?(recs.length>500&&recs[500].ts===batch.at(-1).ts?batch.at(-1).ts-1:batch.at(-1).ts):L.push;
       const res=await timedFetch(srv+'/sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({since:L.pull,recs:batch,versions:Object.fromEntries(batch.map(r=>[rk(r),L.versions[rk(r)]||0]))})});
-      if(res.status===401&&me===session){me.status='disabled';save();lock();throw Error('Cloud access denied')}if(res.status===409){await syncConflict(res,L.versions,batch,manual,session,L.sent);return}if(!res.ok)throw new Error('HTTP '+res.status);const j=await res.json();if(me!==session)return;ch+=mergeVersioned(j.recs,j.versions,L.versions,L.sent,batch);Object.assign(L.versions,j.acks||{});L.pull=j.now;for(const r of batch)L.sent[rk(r)]=r.ts;L.push=t0;if(recs.length>batch.length)schedSync()}
+      if(res.status===401&&me===session){me.status='disabled';save();lock();throw Error('Cloud access denied')}if(res.status===409){await syncConflict(res,L.versions,batch,manual,session,L.sent);return}if(!res.ok)throw new Error('HTTP '+res.status);const j=await res.json();if(me!==session)return;ch+=mergeVersioned(j.recs,j.versions,L.versions,L.sent,batch);Object.assign(L.versions,j.acks||{});L.pull=j.now;for(const r of batch)L.sent[rk(r)]=r.ts;L.push=t0;save();let more=j.recs?.length===100;while(more&&me===session){const previous=L.pull;const next=await timedFetch(srv+'/sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({since:previous,recs:[],versions:{}})});if(me!==session)return;if(next.status===401||next.status===403){lock();throw Error('Cloud access denied')}if(!next.ok)throw Error('HTTP '+next.status);const data=await next.json();if(me!==session)return;if(!Array.isArray(data.recs)||!Number.isSafeInteger(data.now)||data.now<previous||(data.recs.length&&data.now===previous))throw Error('Invalid sync cursor');ch+=mergeVersioned(data.recs,data.versions,L.versions,L.sent,[]);L.pull=data.now;save();more=data.recs.length===100;}if(recs.length>batch.length)schedSync()}
     if(me!==session)return;if(me.role==='owner'){const ak=await secret(S.cfg.adm);if(ak){await refreshMembers();const all=S.tasks.filter(r=>r.by===me.id&&r.u!==me.id&&L.asent[rk({c:"tasks",...r})]!==r.ts).map(r=>({c:'tasks',...r})).sort((a,b)=>a.ts-b.ts),recs=all.slice(0,500),t0=recs.length?(all.length>500&&all[500].ts===recs.at(-1).ts?recs.at(-1).ts-1:recs.at(-1).ts):L.apush;
       const res=await timedFetch(srv+'/admin/sync',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':ak},body:JSON.stringify({since:L.apull,day:today(),recs,versions:Object.fromEntries(recs.map(r=>[rk(r),L.aversions[rk(r)]||0]))})});
-      if(res.status===409){throw Error("Assignment conflict; no private details received")}if(!res.ok)throw new Error('Admin HTTP '+res.status);const j=await res.json();if(me!==session)return;if(!j.performance||typeof j.performance!=="object")throw Error("Performance backend update required");L.performance=j.performance;S.tasks=S.tasks.filter(r=>r.u===me.id||r.by===me.id);Object.assign(L.aversions,j.acks||{});L.apull=j.now;for(const r of recs)L.asent[rk(r)]=r.ts;L.apush=t0;if(all.length>recs.length)schedSync()}}
+      if(res.status===409){throw Error("Assignment conflict; no private details received")}if(!res.ok)throw new Error('Admin HTTP '+res.status);const j=await res.json();if(me!==session)return;if(!j.performance||typeof j.performance!=="object")throw Error("Performance backend update required");L.performance=j.performance;S.tasks=S.tasks.filter(r=>r.u===me.id||r.by===me.id||S.users.some(u=>u.id===r.u&&u.role==='member'&&u.hash&&S.cfg.tok[u.id]));Object.assign(L.aversions,j.acks||{});L.apull=j.now;for(const r of recs)L.asent[rk(r)]=r.ts;L.apush=t0;if(all.length>recs.length)schedSync()}}
     S.cfg.lastSync=now();syncError='';save();if(manual)toast('Synced');if(ch||manual||page==='family')render()}
   catch(e){syncError=e.message;if(manual)toast('Sync failed: '+e.message)}finally{syncing=false;updateNet()}}
 async function adminPost(path,body){if(me?.role!=='owner')throw Error('Owner only');const srv=(S.cfg.server||'').replace(/\/+$/,''),ak=await secret(S.cfg.adm);if(!srv||!ak)throw new Error('Set server URL and admin key first');
@@ -338,8 +338,8 @@ async function regMember(id){const u=S.users.find(x=>x.id===id);try{const j=awai
 function updateNet(){const el=$('net');if(el)el.textContent=(navigator.onLine?(syncError?'● Sync error: '+syncError:'● Online'):'● Offline')}
 const resumePages=new Set(['home','targets','calendar','money','more','diary','notes','vault','alarms','family','settings']);
 const resumePageSlot='nova-owner-resume-page-v1';
-function rememberPage(){if(me?.role!=='owner'||!resumePages.has(page))return;try{sessionStorage.setItem(resumePageSlot,JSON.stringify({uid:me.id,page}))}catch{}}
-function recalledPage(u){try{const x=JSON.parse(sessionStorage.getItem(resumePageSlot));if(u.role==='owner'&&x?.uid===u.id&&resumePages.has(x.page))return x.page}catch{}return 'home'}
+function rememberPage(){if(!me||!resumePages.has(page)||(page==='family'&&me.role!=='owner'))return;try{sessionStorage.setItem(resumePageSlot,JSON.stringify({uid:me.id,page}))}catch{}}
+function recalledPage(u){try{const x=JSON.parse(sessionStorage.getItem(resumePageSlot));if(x?.uid===u.id&&resumePages.has(x.page)&&(x.page!=='family'||u.role==='owner'))return x.page}catch{}return 'home'}
 let renderSeq=0;async function render(){const seq=++renderSeq;
   if(!me){$('app').innerHTML=authView();return}
   rememberPage();
@@ -348,7 +348,7 @@ let renderSeq=0;async function render(){const seq=++renderSeq;
   let body;const session=me;try{if(page==='home'||page==='money')await prepareMoney();if(me!==session)return;body=await views[page]()}catch(e){console.error(e);body='<div class="card">Something went wrong. Try again.</div>'}
   if(me!==session||seq!==renderSeq)return;
   const back=!['home','targets','calendar','money','more'].includes(page)?`<button onclick="page='more';render()">‹ More</button>`:'';
-  $('app').innerHTML=`<header><div><h1>✦ SAMI NOVA <span class="badge">V6.1 PRO</span></h1><small id="net"></small></div><div>${back}<button aria-label="Lock" onclick="lock()">🔒 ${esc(me.name)}</button></div></header><main>${body}</main><nav>${tabs.map(([k,i,l])=>`<button class="${main===k?'on':''}" onclick="page='${k}';render()">${i} ${l}</button>`).join('')}</nav>`;
+  $('app').innerHTML=`<header><div><h1>✦ SAMI NOVA <span class="badge">V6.2 PRO</span></h1><small id="net"></small></div><div>${back}<button aria-label="Lock" onclick="lock()">🔒 ${esc(me.name)}</button></div></header><main>${body}</main><nav>${tabs.map(([k,i,l])=>`<button class="${main===k?'on':''}" onclick="page='${k}';render()">${i} ${l}</button>`).join('')}</nav>`;
   updateNet()}
 window.addEventListener('online',()=>{updateNet();doSync()});window.addEventListener('offline',updateNet);
 setInterval(()=>doSync(),120000);
@@ -358,7 +358,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 </script>
 <script src="nova-device-unlock.js"></script>
 <script>
-/* Owner-only, best-effort refresh resume. No key or password in persistent storage. */
+/* Best-effort refresh resume; members require fresh server approval. No key or password in persistent storage. */
 (()=>{
 'use strict';
 const slot='nova-owner-resume-v1';let cap=null,epoch=0,ready=false;
@@ -371,7 +371,7 @@ function request(op,data={}){return new Promise((resolve)=>{
  try{sw.postMessage({novaSession:1,op,...data},[ch.port2])}catch{clearTimeout(timer);ch.port1.close();resolve(null)}
 })}
 function revoke(){epoch++;const old=cap||readCap();cap=null;forgetCap();if(old)void request('drop',{cap:old})}
-async function publish(){if(!ready||me?.role!=='owner'||!KEY)return;if(checkIdle())return;
+async function publish(){if(!ready||!me||!KEY||me.status!=='approved')return;if(checkIdle())return;
  const u=me,k=KEY,g=epoch;const expires=lastAct+Math.min(30,S.cfg.lock>0?S.cfg.lock:30)*60000;
  if(expires<=now())return;
  if(!cap){try{cap=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(slot,cap)}catch{cap=null;return}}
@@ -380,13 +380,14 @@ async function publish(){if(!ready||me?.role!=='owner'||!KEY)return;if(checkIdle
  return result;
 }
 const priorLock=lock;lock=function(){revoke();return priorLock()};
-const priorLogin=login;login=async function(){const r=await priorLogin();await publish();return r};
+const priorLogin=login;login=async function(){if(!me)revoke();const r=await priorLogin();await publish();return r};
 const priorDevice=window.novaDeviceLogin;if(priorDevice)window.novaDeviceLogin=async function(){const r=await priorDevice();await publish();return r};
 const priorChange=changePin;changePin=async function(){revoke();const r=await priorChange();await publish();return r};
 async function restore(){const id=readCap(),g=epoch;if(!id||me)return;const x=await request('get',{cap:id});if(g!==epoch||me)return;
- const u=S.users.find(a=>a.id===x?.uid&&a.hash===x.hash&&a.role==='owner'&&a.status==='approved');
+ const u=S.users.find(a=>a.id===x?.uid&&a.hash===x.hash&&['owner','member'].includes(a.role)&&a.status==='approved');
  if(!u||!x.key||x.expires<=now()||x.lastAct>now()||now()-x.lastAct>=Math.min(30,S.cfg.lock>0?S.cfg.lock:30)*60000){revoke();return}
- cap=id;KEY=x.key;me=u;lastAct=x.lastAct;page=recalledPage(u);try{await migrateAudio();if(me!==u||epoch!==g)return;save();render();doSync()}catch{lock()}
+ if(u.role==='member'){try{if(!navigator.onLine||!S.cfg.tok[u.id])throw Error('Member approval unavailable');const token=await decT(S.cfg.tok[u.id],x.key);if(!token||token==='[cannot decrypt]')throw Error('Invalid access token');const r=await timedFetch(serverURL(S.cfg.server)+'/account',{headers:{Authorization:'Bearer '+token}});if(g!==epoch||me)return;if(!r.ok||(await r.json()).status!=='approved')throw Error('Member access denied');if(g!==epoch||me)return;if(x.expires<=now())throw Error('Session expired');}catch{if(g===epoch&&!me)revoke();return;}}
+ cap=id;KEY=x.key;me=u;lastAct=x.lastAct;page=recalledPage(u);if(u.role==='member'){S.last[u.id]??={};S.last[u.id].pull=0;}try{await migrateAudio();if(me!==u||epoch!==g)return;save();render();doSync()}catch{lock()}
 }
 ready=true;void restore();
 setInterval(()=>{if(!document.hidden)void publish()},8000);
