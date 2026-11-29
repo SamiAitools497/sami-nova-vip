@@ -350,5 +350,43 @@ load();render();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Offline install unavailable',e));
 </script>
 <script src="nova-device-unlock.js"></script>
+<script>
+/* Owner-only, best-effort refresh resume. No key or password in persistent storage. */
+(()=>{
+'use strict';
+const slot='nova-owner-resume-v1';let cap=null,epoch=0,ready=false;
+function readCap(){try{return sessionStorage.getItem(slot)}catch{return null}}
+function forgetCap(){try{sessionStorage.removeItem(slot)}catch{}}
+function request(op,data={}){return new Promise((resolve)=>{
+ const sw=navigator.serviceWorker?.controller;if(!sw)return resolve(null);
+ const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},1200);
+ ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};
+ try{sw.postMessage({novaSession:1,op,...data},[ch.port2])}catch{clearTimeout(timer);ch.port1.close();resolve(null)}
+})}
+function revoke(){epoch++;const old=cap||readCap();cap=null;forgetCap();if(old)void request('drop',{cap:old})}
+async function publish(){if(!ready||me?.role!=='owner'||!KEY)return;if(checkIdle())return;
+ const u=me,k=KEY,g=epoch;const expires=lastAct+Math.min(30,S.cfg.lock>0?S.cfg.lock:30)*60000;
+ if(expires<=now())return;
+ if(!cap){try{cap=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(slot,cap)}catch{cap=null;return}}
+ const id=cap;const result=await request('put',{cap:id,uid:u.id,hash:u.hash,key:k,expires,lastAct});
+ if(g!==epoch||me!==u||KEY!==k){void request('drop',{cap:id});return}
+ return result;
+}
+const priorLock=lock;lock=function(){revoke();return priorLock()};
+const priorLogin=login;login=async function(){const r=await priorLogin();await publish();return r};
+const priorDevice=window.novaDeviceLogin;if(priorDevice)window.novaDeviceLogin=async function(){const r=await priorDevice();await publish();return r};
+const priorChange=changePin;changePin=async function(){revoke();const r=await priorChange();await publish();return r};
+async function restore(){const id=readCap(),g=epoch;if(!id||me)return;const x=await request('get',{cap:id});if(g!==epoch||me)return;
+ const u=S.users.find(a=>a.id===x?.uid&&a.hash===x.hash&&a.role==='owner'&&a.status==='approved');
+ if(!u||!x.key||x.expires<=now()||x.lastAct>now()||now()-x.lastAct>=Math.min(30,S.cfg.lock>0?S.cfg.lock:30)*60000){revoke();return}
+ cap=id;KEY=x.key;me=u;lastAct=x.lastAct;page='home';try{await migrateAudio();if(me!==u||epoch!==g)return;save();render();doSync()}catch{lock()}
+}
+ready=true;void restore();
+setInterval(()=>{if(!document.hidden)void publish()},8000);
+['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>{if(me&&!document.hidden)void publish()},{passive:true}));
+window.addEventListener('pagehide',()=>{void publish()});
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(me)void publish()});
+})();
+</script>
 </body>
 </html>
