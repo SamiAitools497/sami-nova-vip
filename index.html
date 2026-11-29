@@ -334,8 +334,13 @@ async function regMember(id){const u=S.users.find(x=>x.id===id);try{const j=awai
 
 /* ===== render ===== */
 function updateNet(){const el=$('net');if(el)el.textContent=(navigator.onLine?(syncError?'● Sync error: '+syncError:'● Online'):'● Offline')}
+const resumePages=new Set(['home','targets','calendar','money','more','diary','notes','vault','alarms','family','settings']);
+const resumePageSlot='nova-owner-resume-page-v1';
+function rememberPage(){if(me?.role!=='owner'||!resumePages.has(page))return;try{sessionStorage.setItem(resumePageSlot,JSON.stringify({uid:me.id,page}))}catch{}}
+function recalledPage(u){try{const x=JSON.parse(sessionStorage.getItem(resumePageSlot));if(u.role==='owner'&&x?.uid===u.id&&resumePages.has(x.page))return x.page}catch{}return 'home'}
 let renderSeq=0;async function render(){const seq=++renderSeq;
   if(!me){$('app').innerHTML=authView();return}
+  rememberPage();
   const tabs=[['home','⌂','Home'],['targets','✓','Targets'],['calendar','▦','Calendar'],['money','₨','Money'],['more','☰','More']];
   const main=['home','targets','calendar','money'].includes(page)?page:'more';
   let body;const session=me;try{if(page==='home'||page==='money')await prepareMoney();if(me!==session)return;body=await views[page]()}catch(e){console.error(e);body='<div class="card">Something went wrong. Try again.</div>'}
@@ -356,7 +361,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 'use strict';
 const slot='nova-owner-resume-v1';let cap=null,epoch=0,ready=false;
 function readCap(){try{return sessionStorage.getItem(slot)}catch{return null}}
-function forgetCap(){try{sessionStorage.removeItem(slot)}catch{}}
+function forgetCap(){try{sessionStorage.removeItem(slot);sessionStorage.removeItem(resumePageSlot)}catch{}}
 function request(op,data={}){return new Promise((resolve)=>{
  const sw=navigator.serviceWorker?.controller;if(!sw)return resolve(null);
  const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},1200);
@@ -379,7 +384,7 @@ const priorChange=changePin;changePin=async function(){revoke();const r=await pr
 async function restore(){const id=readCap(),g=epoch;if(!id||me)return;const x=await request('get',{cap:id});if(g!==epoch||me)return;
  const u=S.users.find(a=>a.id===x?.uid&&a.hash===x.hash&&a.role==='owner'&&a.status==='approved');
  if(!u||!x.key||x.expires<=now()||x.lastAct>now()||now()-x.lastAct>=Math.min(30,S.cfg.lock>0?S.cfg.lock:30)*60000){revoke();return}
- cap=id;KEY=x.key;me=u;lastAct=x.lastAct;page='home';try{await migrateAudio();if(me!==u||epoch!==g)return;save();render();doSync()}catch{lock()}
+ cap=id;KEY=x.key;me=u;lastAct=x.lastAct;page=recalledPage(u);try{await migrateAudio();if(me!==u||epoch!==g)return;save();render();doSync()}catch{lock()}
 }
 ready=true;void restore();
 setInterval(()=>{if(!document.hidden)void publish()},8000);
