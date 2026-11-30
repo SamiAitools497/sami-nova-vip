@@ -1,7 +1,30 @@
-const CACHE='nova-recovery-v1';const SHELL=['./index.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png','./nova-device-unlock.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nova-v6-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;if(e.request.mode==='navigate'&&[new URL('./',self.location).pathname,new URL('./index.html',self.location).pathname].includes(u.pathname)){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return}if(SHELL.some(s=>new URL(s,self.location).href===u.href))e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+const CACHE='nova-v62-offline-v2';
+const base=new URL('./',self.location.href);
+const home=new URL('index.html',base).href;
+const device=new URL('nova-device-unlock.js',base).href;
+const required=[home,device];
+const optional=['manifest.json','icon.svg','icon-192.png','icon-512.png'].map(x=>new URL(x,base).href);
+const shell=new Set([...required,...optional]);
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(CACHE);
+ await c.addAll(required.map(u=>new Request(u,{cache:'reload'})));
+ await Promise.allSettled(optional.map(u=>c.add(new Request(u,{cache:'reload'}))));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+function offlinePage(){return new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#080b16;color:white;font:18px system-ui;padding:24px"><h2>SAMI NOVA</h2><p>Offline files are not ready. Connect to the internet, open the app once, then try again.</p><button onclick="location.reload()">Retry</button></body>',{headers:{'Content-Type':'text/html; charset=utf-8'},status:503});}
+async function navigate(req){
+ const c=await caches.open(CACHE);
+ const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),2500);
+ try{const r=await fetch(req,{signal:ctrl.signal});if(r.ok&&r.headers.get('content-type')?.includes('text/html')){return r;}}catch{}finally{clearTimeout(timer);}
+ return (await c.match(home))||offlinePage();
+}
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=='GET'||u.origin!==base.origin)return;
+ if(e.request.mode==='navigate'&&[base.pathname,base.pathname+'index.html'].includes(u.pathname)){e.respondWith(navigate(e.request));return;}
+ if(shell.has(u.origin+u.pathname))e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(u.origin+u.pathname))||fetch(e.request);})());
+});
 // Volatile memory only; browser may terminate worker at any time.
 const sessions=new Map();
 self.addEventListener('message',e=>{const d=e.data,p=e.ports[0];if(!p||d?.novaSession!==1)return;try{
