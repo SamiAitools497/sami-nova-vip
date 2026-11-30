@@ -365,7 +365,7 @@ window.addEventListener('online',()=>{updateNet();doSync()});window.addEventList
 setInterval(()=>doSync(),120000);
 
 load();render();
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Offline install unavailable',e));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async reg=>{if(navigator.onLine)await reg.update().catch(()=>{});}).catch(e=>console.warn('Offline install unavailable',e));
 </script>
 <script src="nova-device-unlock.js"></script>
 <script>
